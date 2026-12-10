@@ -12,6 +12,7 @@
     search: '',
     promoOnly: false,
     sort: 'pertinence',
+    sortTouched: false,
     page: 1,
     onProductPage: false
   };
@@ -24,6 +25,23 @@
   function facetToken(f) {
     if (f === 'flavor') return 'saveur';
     return f || 'sub';
+  }
+
+  // La categorie "Cigarettes electroniques" (et ses sous-categories) s'affiche
+  // par defaut dans l'ordre des prix (croissant). Des que le client choisit
+  // lui-meme un tri dans le menu, son choix est respecte partout.
+  function isElecCategory(catId) {
+    if (!catId || catId === 'all') return false;
+    if (String(catId) === 'c2') return true;
+    var cat = (state.categories || []).find(function (c) { return c.id === catId; });
+    return !!(cat && /cigarette/i.test(String(cat.name || '')));
+  }
+
+  function applyDefaultSort() {
+    if (state.sortTouched) return;
+    state.sort = isElecCategory(state.category) ? 'price-asc' : 'pertinence';
+    var sel = $('sortSelect');
+    if (sel) sel.value = state.sort;
   }
 
   function readHash() {
@@ -658,6 +676,7 @@
     state.search = '';
     state.promoOnly = false;
     state.sort = 'pertinence';
+    state.sortTouched = false;
     $('searchInput').value = '';
     $('sortSelect').value = 'pertinence';
     renderProducts();
@@ -882,6 +901,7 @@
   }
 
   function renderProducts() {
+    applyDefaultSort();
     var list = visibleProducts();
     var grid = $('grid');
     $('empty').hidden = list.length > 0;
@@ -1445,6 +1465,7 @@ renderInitialPrice($('dlPrice'), p);
 
     $('sortSelect').onchange = function () {
       state.onProductPage = false;
+      state.sortTouched = true;
       state.sort = this.value;
       renderProducts();
     };

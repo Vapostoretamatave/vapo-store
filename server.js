@@ -914,6 +914,11 @@ function serveCategoryPage(req, res, catSeg, subSeg) {
     if (sub && String(p.subcategory) !== String(sub.id)) return false;
     return true;
   });
+  // Categorie "Cigarettes electroniques" (et ses sous-categories) : les cartes
+  // rendues cote serveur suivent le tri par defaut de la boutique (prix croissant).
+  if (String(cat.id) === 'c2' || /cigarette/i.test(String(cat.name || ''))) {
+    products.sort((a, b) => effectivePrice(a).final - effectivePrice(b).final);
+  }
   return sendHtml(res, 200, renderCategorySpaPage(req, {
     settings: s,
     cat: cat,
